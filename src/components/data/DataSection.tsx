@@ -55,6 +55,7 @@ const PREFERRED_ORDER = [
   'phone',
   'phonenumber',
   'address',
+  'unit',
   'city',
   'state',
   'zipcode',

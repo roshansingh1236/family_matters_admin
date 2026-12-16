@@ -736,515 +736,524 @@ export default function SurrogateProfileContent({
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                         <div className="absolute bottom-0 left-0 right-0 p-3 opacity-0 transition-opacity group-hover:opacity-100">
                           <p className="truncate text-xs font-medium text-white">{file.name}</p>
-                        </div>
-                      </a>
+                              </div>
+                            </a>
                     ))}
+                        </div>
+                )}
+                      </div>
+            </Card>
+                );
+        })()}
+
+                {activeTab === 'application' && (
+                  <div className="grid grid-cols-1 gap-6">
+                    <Card>
+                      <div className="p-4">
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <h3 className="text-lg font-bold">Intake Questionnaire</h3>
+                            <p className="text-xs text-gray-500 mt-0.5">Hover any field and click <i className="ri-edit-line"></i> Edit to correct values (e.g. weight, height).</p>
+                          </div>
+                          <Button size="sm" variant="outline" onClick={() => handleUpdateField('form_data.surrogate_profile', surrogate.form1)}>Copy to Profile</Button>
+                        </div>
+                        <SurrogateIntakeFormView
+                          data={surrogate.form1 as Record<string, unknown> | null}
+                          onSaveField={async (key, value) => {
+                            const fd = (surrogate.formData || {}) as Record<string, any>;
+
+                            if (fd.surrogate_profile && typeof fd.surrogate_profile === 'object' && Object.keys(fd.surrogate_profile).length > 0) {
+                              const next = { ...fd.surrogate_profile, [key]: value };
+                              await handleUpdateField('form_data.surrogate_profile', next);
+                            } else if (fd.form2 && typeof fd.form2 === 'object' && Object.keys(fd.form2).length > 0) {
+                              const next = { ...fd.form2, [key]: value };
+                              await handleUpdateField('form_data.form2', next);
+                            } else if (fd.form1 && typeof fd.form1 === 'object' && Object.keys(fd.form1).length > 0) {
+                              const next = { ...fd.form1, [key]: value };
+                              await handleUpdateField('form_data.form1', next);
+                            } else {
+                              await handleUpdateField(`form_data.${key}`, value);
+                            }
+                          }}
+                        />
+                      </div>
+                    </Card>
                   </div>
                 )}
-              </div>
-            </Card>
-          );
-        })()}
 
-        {activeTab === 'application' && (
-          <div className="grid grid-cols-1 gap-6">
-            <Card>
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="text-lg font-bold">Intake Questionnaire</h3>
-                    <p className="text-xs text-gray-500 mt-0.5">Hover any field and click <i className="ri-edit-line"></i> Edit to correct values (e.g. weight, height).</p>
+                {activeTab === 'personal' && (
+                  <div className="grid grid-cols-1 gap-6 text-left">
+                    <Card><EditableJsonSection title="Detailed App (surrogate_profile)" data={surrogate.form2 || null} templateData={SURROGATE_INTAKE_TEMPLATE} onSave={(v: any) => handleUpdateField('form_data.surrogate_profile', v)} /></Card>
+                    {(() => {
+                      const d = surrogate.form1 as any;
+                      if (!d) return null;
+
+                      const pregnancies: any[] = [];
+                      Object.keys(d).forEach(key => {
+                        const match = key.match(/^pregnancy(\d+)Name$/);
+                        if (match) {
+                          const n = parseInt(match[1]);
+                          pregnancies.push({
+                            number: n,
+                            name: d[`pregnancy${n}Name`],
+                            dob: d[`pregnancy${n}DOB`],
+                            gender: d[`pregnancy${n}Gender`],
+                            weight: d[`pregnancy${n}Weight`],
+                            deliveryType: d[`pregnancy${n}Delivery`],
+                            gestationalAge: d[`pregnancy${n}GestationalAge`],
+                            complications: d[`pregnancy${n}Complications`],
+                            obgyn: d[`pregnancy${n}OBGYN`],
+                            hospital: d[`pregnancy${n}Hospital`],
+                            surrogacy: d[`pregnancy${n}Surrogacy`],
+                          });
+                        }
+                      });
+                      const validPregnancies = pregnancies.sort((a, b) => a.number - b.number).filter(p => p.name || p.dob || p.obgyn || p.hospital);
+                      if (validPregnancies.length === 0) return null;
+
+                      return (
+                        <Card>
+                          <div className="p-4">
+                            <h3 className="text-base font-semibold text-gray-800 dark:text-white mb-1">OB History Summary</h3>
+                            <div className="overflow-x-auto mt-4">
+                              <table className="w-full text-sm text-left">
+                                <thead className="bg-gray-50 dark:bg-white/5 text-xs uppercase text-gray-500">
+                                  <tr>
+                                    <th className="px-3 py-2">#</th>
+                                    <th className="px-3 py-2">Name</th>
+                                    <th className="px-3 py-2">DOB</th>
+                                    <th className="px-3 py-2">Delivery</th>
+                                    <th className="px-3 py-2">GA</th>
+                                    <th className="px-3 py-2">OB/GYN</th>
+                                    <th className="px-3 py-2">Surrogacy?</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {validPregnancies.map((p, idx) => (
+                                    <tr key={idx} className="border-t border-gray-100 dark:border-white/5">
+                                      <td className="px-3 py-2 font-semibold">{p.number}</td>
+                                      <td className="px-3 py-2">{p.name || '—'}</td>
+                                      <td className="px-3 py-2">{p.dob ? new Date(p.dob).toLocaleDateString() : '—'}</td>
+                                      <td className="px-3 py-2">{p.deliveryType || '—'}</td>
+                                      <td className="px-3 py-2">{p.gestationalAge || '—'}</td>
+                                      <td className="px-3 py-2">{p.obgyn || '—'}</td>
+                                      <td className="px-3 py-2">{p.surrogacy || '—'}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        </Card>
+                      );
+                    })()}
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => handleUpdateField('form_data.surrogate_profile', surrogate.form1)}>Copy to Profile</Button>
+                )}
+
+                {activeTab === 'medical_report' && (
+                  <div className="grid grid-cols-1 gap-6">
+                    <Card>
+                      <MedicalReportView
+                        userType="surrogate"
+                        data={surrogate}
+                        name={displayName}
+                        userId={surrogate.id}
+                        screeningStatus={selectedMedicalStatus}
+                        onUpdateScreeningStatus={handleMedicalStatusChange}
+                      />
+                    </Card>
+                  </div>
+                )}
+
+                {activeTab === 'medical_release' && (
+                  <div className="space-y-6">
+                    <SurrogateMedicalReleaseView
+                      userId={surrogate.id}
+                      onOpenDocumentsTab={() => setActiveTab('documents')}
+                    />
+
+  {/* Medical Record Request Tracking — per spec: track per-provider requests */ }
+  <Card className="xl:col-span-2">
+            <div className="p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-base font-semibold text-gray-800 dark:text-white">Medical Record Requests</h3>
+                  <p className="text-xs text-gray-500 mt-0.5">Track record retrieval from each provider/facility. Authorization must be on file before requesting.</p>
                 </div>
-                <SurrogateIntakeFormView
-                  data={surrogate.form1 as Record<string, unknown> | null}
-                  onSaveField={async (key, value) => {
-                    const fd = (surrogate.formData || {}) as Record<string, any>;
-
-                    if (fd.surrogate_profile && typeof fd.surrogate_profile === 'object' && Object.keys(fd.surrogate_profile).length > 0) {
-                      const next = { ...fd.surrogate_profile, [key]: value };
-                      await handleUpdateField('form_data.surrogate_profile', next);
-                    } else if (fd.form2 && typeof fd.form2 === 'object' && Object.keys(fd.form2).length > 0) {
-                      const next = { ...fd.form2, [key]: value };
-                      await handleUpdateField('form_data.form2', next);
-                    } else if (fd.form1 && typeof fd.form1 === 'object' && Object.keys(fd.form1).length > 0) {
-                      const next = { ...fd.form1, [key]: value };
-                      await handleUpdateField('form_data.form1', next);
-                    } else {
-                      await handleUpdateField(`form_data.${key}`, value);
-                    }
-                  }}
-                />
+                <Button size="sm" onClick={() => setShowAddRequest(v => !v)}>
+                  <i className="ri-add-line mr-1"></i> Add Request
+                </Button>
               </div>
-            </Card>
-          </div>
-        )}
 
-        {activeTab === 'personal' && (
-          <div className="grid grid-cols-1 gap-6 text-left">
-            <Card><EditableJsonSection title="Detailed App (surrogate_profile)" data={surrogate.form2 || null} templateData={SURROGATE_INTAKE_TEMPLATE} onSave={(v: any) => handleUpdateField('form_data.surrogate_profile', v)} /></Card>
-            {(() => {
-              const d = surrogate.form1 as any;
-              if (!d) return null;
-
-              const pregnancies: any[] = [];
-              Object.keys(d).forEach(key => {
-                const match = key.match(/^pregnancy(\d+)Name$/);
-                if (match) {
-                  const n = parseInt(match[1]);
-                  pregnancies.push({
-                    number: n,
-                    name: d[`pregnancy${n}Name`],
-                    dob: d[`pregnancy${n}DOB`],
-                    gender: d[`pregnancy${n}Gender`],
-                    weight: d[`pregnancy${n}Weight`],
-                    deliveryType: d[`pregnancy${n}Delivery`],
-                    gestationalAge: d[`pregnancy${n}GestationalAge`],
-                    complications: d[`pregnancy${n}Complications`],
-                    obgyn: d[`pregnancy${n}OBGYN`],
-                    hospital: d[`pregnancy${n}Hospital`],
-                    surrogacy: d[`pregnancy${n}Surrogacy`],
-                  });
-                }
-              });
-              const validPregnancies = pregnancies.sort((a, b) => a.number - b.number).filter(p => p.name || p.dob || p.obgyn || p.hospital);
-              if (validPregnancies.length === 0) return null;
-
-              return (
-                <Card>
-                  <div className="p-4">
-                    <h3 className="text-base font-semibold text-gray-800 dark:text-white mb-1">OB History Summary</h3>
-                    <div className="overflow-x-auto mt-4">
-                      <table className="w-full text-sm text-left">
-                        <thead className="bg-gray-50 dark:bg-white/5 text-xs uppercase text-gray-500">
-                          <tr>
-                            <th className="px-3 py-2">#</th>
-                            <th className="px-3 py-2">Name</th>
-                            <th className="px-3 py-2">DOB</th>
-                            <th className="px-3 py-2">Delivery</th>
-                            <th className="px-3 py-2">GA</th>
-                            <th className="px-3 py-2">OB/GYN</th>
-                            <th className="px-3 py-2">Surrogacy?</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {validPregnancies.map((p, idx) => (
-                            <tr key={idx} className="border-t border-gray-100 dark:border-white/5">
-                              <td className="px-3 py-2 font-semibold">{p.number}</td>
-                              <td className="px-3 py-2">{p.name || '—'}</td>
-                              <td className="px-3 py-2">{p.dob ? new Date(p.dob).toLocaleDateString() : '—'}</td>
-                              <td className="px-3 py-2">{p.deliveryType || '—'}</td>
-                              <td className="px-3 py-2">{p.gestationalAge || '—'}</td>
-                              <td className="px-3 py-2">{p.obgyn || '—'}</td>
-                              <td className="px-3 py-2">{p.surrogacy || '—'}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </Card>
-              );
-            })()}
-          </div>
-        )}
-
-        {activeTab === 'medical_report' && (
-          <div className="grid grid-cols-1 gap-6">
-            <Card>
-              <MedicalReportView
-                userType="surrogate"
-                data={surrogate}
-                name={displayName}
-                userId={surrogate.id}
-                screeningStatus={selectedMedicalStatus}
-                onUpdateScreeningStatus={handleMedicalStatusChange}
-              />
-            </Card>
-          </div>
-        )}
-
-        {activeTab === 'medical_release' && (
-          <div className="space-y-6">
-            <SurrogateMedicalReleaseView
-              userId={surrogate.id}
-              onOpenDocumentsTab={() => setActiveTab('documents')}
-            />
-
-            {/* Medical Record Request Tracking — per spec: track per-provider requests */}
-            <Card className="xl:col-span-2">
-                  <div className="p-4">
-                    <div className="flex items-center justify-between mb-4">
+              {showAddRequest && (
+                <div className="mb-4 p-4 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 space-y-3">
+                  {/* Auto-fill from OB history */}
+                  {(() => {
+                    const d = (medicalIntakeProfileSource(surrogate) ?? surrogate.form2) as any;
+                    // Form 2 records up to 10 pregnancies.
+                    const obEntries = d ? Array.from({ length: 10 }, (_, i) => i + 1).map(n => ({ n, provider: d[`pregnancy${n}OBGYN`], facility: d[`pregnancy${n}Hospital`] })).filter(e => e.provider || e.facility) : [];
+                    if (obEntries.length === 0) return null;
+                    return (
                       <div>
-                        <h3 className="text-base font-semibold text-gray-800 dark:text-white">Medical Record Requests</h3>
-                        <p className="text-xs text-gray-500 mt-0.5">Track record retrieval from each provider/facility. Authorization must be on file before requesting.</p>
+                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Auto-fill from OB History</label>
+                        <select onChange={e => {
+                          const idx = parseInt(e.target.value);
+                          if (isNaN(idx)) return;
+                          const entry = obEntries[idx];
+                          setNewRequest(p => ({ ...p, pregnancyNumber: entry.n, providerName: entry.provider || '', facilityName: entry.facility || '' }));
+                        }} className="rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-3 py-1.5 text-sm">
+                          <option value="">— select pregnancy to auto-fill —</option>
+                          {obEntries.map((e, i) => <option key={i} value={i}>Pregnancy #${e.n} – ${e.provider || e.facility}</option>)}
+                        </select>
                       </div>
-                      <Button size="sm" onClick={() => setShowAddRequest(v => !v)}>
-                        <i className="ri-add-line mr-1"></i> Add Request
-                      </Button>
-                    </div>
+                    );
+                  })()}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {[
+                      { label: 'Provider / Practice Name', key: 'providerName', type: 'text' },
+                      { label: 'Facility / Hospital', key: 'facilityName', type: 'text' },
+                      { label: 'Record Type', key: 'recordType', type: 'select', options: ['OB delivery records', 'Prenatal records', 'Operative report', 'Lab results', 'Imaging', 'Clearance letter', 'Mental health documentation', 'Other'] },
+                      { label: 'Pregnancy #', key: 'pregnancyNumber', type: 'number' },
+                      { label: 'Date Requested', key: 'dateRequested', type: 'date' },
+                      { label: 'Request Method', key: 'requestMethod', type: 'select', options: ['Fax', 'Portal', 'Email', 'Mail'] },
+                      { label: 'Follow-up Date', key: 'followUpDate', type: 'date' },
+                      { label: 'Status', key: 'status', type: 'select', options: ['Not Requested', 'Requested', 'Follow-Up Needed', 'Received (Partial)', 'Received (Complete)', 'Unable to Obtain'] },
+                      { label: 'Notes', key: 'notes', type: 'text' },
+                    ].map(field => (
+                      <div key={field.key}>
+                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{field.label}</label>
+                        {field.type === 'select' ? (
+                          <select value={(newRequest as any)[field.key] || ''} onChange={e => setNewRequest(p => ({ ...p, [field.key]: e.target.value }))} className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-3 py-1.5 text-sm">
+                            <option value="">—</option>
+                            {field.options!.map(o => <option key={o} value={o}>{o}</option>)}
+                          </select>
+                        ) : (
+                          <input type={field.type} value={(newRequest as any)[field.key] || ''} onChange={e => setNewRequest(p => ({ ...p, [field.key]: field.type === 'number' ? parseInt(e.target.value) : e.target.value }))} className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-3 py-1.5 text-sm" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <label className="flex items-center gap-2 text-sm cursor-pointer">
+                      <input type="checkbox" checked={newRequest.authorizationOnFile || false} onChange={e => setNewRequest(p => ({ ...p, authorizationOnFile: e.target.checked }))} className="rounded" />
+                      Authorization on file
+                    </label>
+                    <Button size="sm" onClick={async () => {
+                      if (!newRequest.providerName?.trim()) return;
+                      const updated = await screeningService.saveRecordRequest(id, newRequest as any);
+                      setRecordRequests(updated);
+                      setShowAddRequest(false);
+                      setNewRequest({ status: 'Not Requested', authorizationOnFile: false, recordType: 'OB delivery records' });
+                    }}>Save Request</Button>
+                  </div>
+                </div>
+              )}
 
-                    {showAddRequest && (
-                      <div className="mb-4 p-4 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 space-y-3">
-                        {/* Auto-fill from OB history */}
-                        {(() => {
-                          const d = (medicalIntakeProfileSource(surrogate) ?? surrogate.form2) as any;
-                          // Form 2 records up to 10 pregnancies.
-                          const obEntries = d ? Array.from({ length: 10 }, (_, i) => i + 1).map(n => ({ n, provider: d[`pregnancy${n}OBGYN`], facility: d[`pregnancy${n}Hospital`] })).filter(e => e.provider || e.facility) : [];
-                          if (obEntries.length === 0) return null;
-                          return (
-                            <div>
-                              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Auto-fill from OB History</label>
-                              <select onChange={e => {
-                                const idx = parseInt(e.target.value);
-                                if (isNaN(idx)) return;
-                                const entry = obEntries[idx];
-                                setNewRequest(p => ({ ...p, pregnancyNumber: entry.n, providerName: entry.provider || '', facilityName: entry.facility || '' }));
-                              }} className="rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-3 py-1.5 text-sm">
-                                <option value="">— select pregnancy to auto-fill —</option>
-                                {obEntries.map((e, i) => <option key={i} value={i}>Pregnancy #${e.n} – ${e.provider || e.facility}</option>)}
-                              </select>
-                            </div>
-                          );
-                        })()}
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                          {[
-                            { label: 'Provider / Practice Name', key: 'providerName', type: 'text' },
-                            { label: 'Facility / Hospital', key: 'facilityName', type: 'text' },
-                            { label: 'Record Type', key: 'recordType', type: 'select', options: ['OB delivery records','Prenatal records','Operative report','Lab results','Imaging','Clearance letter','Mental health documentation','Other'] },
-                            { label: 'Pregnancy #', key: 'pregnancyNumber', type: 'number' },
-                            { label: 'Date Requested', key: 'dateRequested', type: 'date' },
-                            { label: 'Request Method', key: 'requestMethod', type: 'select', options: ['Fax','Portal','Email','Mail'] },
-                            { label: 'Follow-up Date', key: 'followUpDate', type: 'date' },
-                            { label: 'Status', key: 'status', type: 'select', options: ['Not Requested','Requested','Follow-Up Needed','Received (Partial)','Received (Complete)','Unable to Obtain'] },
-                            { label: 'Notes', key: 'notes', type: 'text' },
-                          ].map(field => (
-                            <div key={field.key}>
-                              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{field.label}</label>
-                              {field.type === 'select' ? (
-                                <select value={(newRequest as any)[field.key] || ''} onChange={e => setNewRequest(p => ({ ...p, [field.key]: e.target.value }))} className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-3 py-1.5 text-sm">
-                                  <option value="">—</option>
-                                  {field.options!.map(o => <option key={o} value={o}>{o}</option>)}
-                                </select>
-                              ) : (
-                                <input type={field.type} value={(newRequest as any)[field.key] || ''} onChange={e => setNewRequest(p => ({ ...p, [field.key]: field.type === 'number' ? parseInt(e.target.value) : e.target.value }))} className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-3 py-1.5 text-sm" />
-                              )}
+              {recordRequests.length === 0 ? (
+                <p className="text-sm text-gray-400 italic">No record requests yet.</p>
+              ) : (
+                <div className="space-y-4">
+                  {recordRequests.map(req => {
+                    const statusColor: any = {
+                      'Received (Complete)': 'green',
+                      'Received (Partial)': 'yellow',
+                      'Requested': 'blue',
+                      'Follow-Up Needed': 'yellow',
+                      'Unable to Obtain': 'red',
+                      'Not Requested': 'gray',
+                    }[req.status] || 'gray';
+                    const hipaaColor: any = { Signed: 'green', Sent: 'blue', Expired: 'red', 'Not Sent': 'gray' }[req.hipaaAuthStatus || 'Not Sent'] || 'gray';
+                    return (
+                      <div key={req.id} className="rounded-xl border border-gray-200 dark:border-white/10 p-3 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2 justify-between">
+                          <div>
+                            <span className="font-medium text-sm">{req.providerName}</span>
+                            {req.facilityName && <span className="text-xs text-gray-500 ml-2">@ {req.facilityName}</span>}
+                            {req.pregnancyNumber && <span className="ml-2 text-xs bg-gray-100 dark:bg-white/10 rounded px-1">Preg #{req.pregnancyNumber}</span>}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge color={statusColor}>{req.status}</Badge>
+                            {req.blockingIssues && <Badge color="red">Blocking</Badge>}
+                            <button onClick={async () => {
+                              if (!window.confirm('Delete this record request?')) return;
+                              const updated = await screeningService.deleteRecordRequest(id, req.id);
+                              setRecordRequests(updated);
+                            }} className="text-red-400 hover:text-red-600 text-xs"><i className="ri-delete-bin-line"></i></button>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+                          <span>Type: {req.recordType}</span>
+                          <span>Requested: {req.dateRequested ? new Date(req.dateRequested).toLocaleDateString() : '—'}</span>
+                          <span>Method: {req.requestMethod || '—'}</span>
+                          <span>Follow-up: {req.followUpDate ? new Date(req.followUpDate).toLocaleDateString() : '—'}</span>
+                          <span>Auth on file: {req.authorizationOnFile ? <span className="text-green-600 font-medium">Yes</span> : <span className="text-red-500">No</span>}</span>
+                        </div>
+                        {/* Inline status + HIPAA + review summary controls */}
+                        <div className="flex flex-wrap gap-2 items-center">
+                          <select value={req.status} onChange={async e => {
+                            const updated = await screeningService.updateRecordRequest(id, req.id, { status: e.target.value as MedicalRecordRequestStatus });
+                            setRecordRequests(updated);
+                          }} className="text-xs rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-2 py-1">
+                            {['Not Requested', 'Requested', 'Follow-Up Needed', 'Received (Partial)', 'Received (Complete)', 'Unable to Obtain'].map(s => <option key={s} value={s}>{s}</option>)}
+                          </select>
+                          <span className="text-xs text-gray-400">HIPAA:</span>
+                          <select value={req.hipaaAuthStatus || 'Not Sent'} onChange={async e => {
+                            const updated = await screeningService.updateHipaaAuth(id, req.id, e.target.value as HipaaAuthStatus);
+                            setRecordRequests(updated);
+                          }} className="text-xs rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-2 py-1">
+                            {['Not Sent', 'Sent', 'Signed', 'Expired'].map(s => <option key={s} value={s}>{s}</option>)}
+                          </select>
+                          <Badge color={hipaaColor}>{req.hipaaAuthStatus || 'Not Sent'}</Badge>
+                          {req.hipaaAuthSignedAt && <span className="text-xs text-gray-400">Signed {new Date(req.hipaaAuthSignedAt).toLocaleDateString()}</span>}
+                        </div>
+                        {/* Review summary */}
+                        <div className="flex gap-2 items-start">
+                          <input
+                            type="text"
+                            placeholder="Review summary (required before clearance)..."
+                            defaultValue={req.reviewSummary || ''}
+                            onBlur={async e => {
+                              if (e.target.value !== (req.reviewSummary || '')) {
+                                const updated = await screeningService.updateRecordRequest(id, req.id, {
+                                  reviewSummary: e.target.value,
+                                  clearanceRecommendation: req.clearanceRecommendation,
+                                });
+                                setRecordRequests(updated);
+                              }
+                            }}
+                            className="flex-1 text-xs rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-2 py-1"
+                          />
+                          <select defaultValue={req.clearanceRecommendation || ''} onBlur={async e => {
+                            const updated = await screeningService.updateRecordRequest(id, req.id, { clearanceRecommendation: e.target.value as any });
+                            setRecordRequests(updated);
+                          }} className="text-xs rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-2 py-1">
+                            <option value="">— recommendation —</option>
+                            <option>Cleared</option>
+                            <option>Not Cleared</option>
+                            <option>Conditional / Needs Follow-Up</option>
+                          </select>
+                          <label className="flex items-center gap-1 text-xs cursor-pointer whitespace-nowrap">
+                            <input type="checkbox" defaultChecked={req.blockingIssues || false} onChange={async e => {
+                              const updated = await screeningService.updateRecordRequest(id, req.id, { blockingIssues: e.target.checked });
+                              setRecordRequests(updated);
+                            }} className="rounded" />
+                            Blocking
+                          </label>
+                        </div>
+                        {/* Received files linked to this request */}
+                        <div className="mt-1">
+                          <p className="text-xs font-medium text-gray-500 mb-1">Received Files ({(req.receivedFiles || []).length})</p>
+                          {(req.receivedFiles || []).map(f => (
+                            <div key={f.id} className="flex items-center gap-2 text-xs mb-1">
+                              <a href={f.url} target="_blank" rel="noreferrer" className="text-blue-500 hover:underline truncate max-w-xs">{f.name}</a>
+                              <span className="text-gray-400">{f.fileType}</span>
+                              {f.pageCount && <span className="text-gray-400">{f.pageCount}pp</span>}
+                              <span className="text-gray-400">{new Date(f.receivedDate).toLocaleDateString()}</span>
+                              <button onClick={async () => {
+                                const updated = await screeningService.removeFileFromRequest(id, req.id, f.id);
+                                setRecordRequests(updated);
+                              }} className="text-red-400 hover:text-red-600"><i className="ri-close-line"></i></button>
                             </div>
                           ))}
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <label className="flex items-center gap-2 text-sm cursor-pointer">
-                            <input type="checkbox" checked={newRequest.authorizationOnFile || false} onChange={e => setNewRequest(p => ({ ...p, authorizationOnFile: e.target.checked }))} className="rounded" />
-                            Authorization on file
-                          </label>
-                          <Button size="sm" onClick={async () => {
-                            if (!newRequest.providerName?.trim()) return;
-                            const updated = await screeningService.saveRecordRequest(id, newRequest as any);
-                            setRecordRequests(updated);
-                            setShowAddRequest(false);
-                            setNewRequest({ status: 'Not Requested', authorizationOnFile: false, recordType: 'OB delivery records' });
-                          }}>Save Request</Button>
+                          <button
+                            onClick={() => {
+                              const url = window.prompt('File URL:');
+                              if (!url?.trim()) return;
+                              const name = window.prompt('File name:') || url.split('/').pop() || 'file';
+                              screeningService.addFileToRequest(id, req.id, {
+                                name,
+                                url,
+                                fileType: 'document',
+                                uploadedBy: 'admin',
+                                receivedDate: new Date().toISOString().split('T')[0],
+                              }).then(updated => setRecordRequests(updated));
+                            }}
+                            className="text-xs text-blue-500 hover:underline"
+                          >
+                            <i className="ri-attachment-line mr-1"></i>Attach file
+                          </button>
                         </div>
                       </div>
-                    )}
-
-                    {recordRequests.length === 0 ? (
-                      <p className="text-sm text-gray-400 italic">No record requests yet.</p>
-                    ) : (
-                      <div className="space-y-4">
-                        {recordRequests.map(req => {
-                          const statusColor: any = {
-                            'Received (Complete)': 'green',
-                            'Received (Partial)': 'yellow',
-                            'Requested': 'blue',
-                            'Follow-Up Needed': 'yellow',
-                            'Unable to Obtain': 'red',
-                            'Not Requested': 'gray',
-                          }[req.status] || 'gray';
-                          const hipaaColor: any = { Signed: 'green', Sent: 'blue', Expired: 'red', 'Not Sent': 'gray' }[req.hipaaAuthStatus || 'Not Sent'] || 'gray';
-                          return (
-                            <div key={req.id} className="rounded-xl border border-gray-200 dark:border-white/10 p-3 space-y-2">
-                              <div className="flex flex-wrap items-center gap-2 justify-between">
-                                <div>
-                                  <span className="font-medium text-sm">{req.providerName}</span>
-                                  {req.facilityName && <span className="text-xs text-gray-500 ml-2">@ {req.facilityName}</span>}
-                                  {req.pregnancyNumber && <span className="ml-2 text-xs bg-gray-100 dark:bg-white/10 rounded px-1">Preg #{req.pregnancyNumber}</span>}
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Badge color={statusColor}>{req.status}</Badge>
-                                  {req.blockingIssues && <Badge color="red">Blocking</Badge>}
-                                  <button onClick={async () => {
-                                    if (!window.confirm('Delete this record request?')) return;
-                                    const updated = await screeningService.deleteRecordRequest(id, req.id);
-                                    setRecordRequests(updated);
-                                  }} className="text-red-400 hover:text-red-600 text-xs"><i className="ri-delete-bin-line"></i></button>
-                                </div>
-                              </div>
-                              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
-                                <span>Type: {req.recordType}</span>
-                                <span>Requested: {req.dateRequested ? new Date(req.dateRequested).toLocaleDateString() : '—'}</span>
-                                <span>Method: {req.requestMethod || '—'}</span>
-                                <span>Follow-up: {req.followUpDate ? new Date(req.followUpDate).toLocaleDateString() : '—'}</span>
-                                <span>Auth on file: {req.authorizationOnFile ? <span className="text-green-600 font-medium">Yes</span> : <span className="text-red-500">No</span>}</span>
-                              </div>
-                              {/* Inline status + HIPAA + review summary controls */}
-                              <div className="flex flex-wrap gap-2 items-center">
-                                <select value={req.status} onChange={async e => {
-                                  const updated = await screeningService.updateRecordRequest(id, req.id, { status: e.target.value as MedicalRecordRequestStatus });
-                                  setRecordRequests(updated);
-                                }} className="text-xs rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-2 py-1">
-                                  {['Not Requested','Requested','Follow-Up Needed','Received (Partial)','Received (Complete)','Unable to Obtain'].map(s => <option key={s} value={s}>{s}</option>)}
-                                </select>
-                                <span className="text-xs text-gray-400">HIPAA:</span>
-                                <select value={req.hipaaAuthStatus || 'Not Sent'} onChange={async e => {
-                                  const updated = await screeningService.updateHipaaAuth(id, req.id, e.target.value as HipaaAuthStatus);
-                                  setRecordRequests(updated);
-                                }} className="text-xs rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-2 py-1">
-                                  {['Not Sent','Sent','Signed','Expired'].map(s => <option key={s} value={s}>{s}</option>)}
-                                </select>
-                                <Badge color={hipaaColor}>{req.hipaaAuthStatus || 'Not Sent'}</Badge>
-                                {req.hipaaAuthSignedAt && <span className="text-xs text-gray-400">Signed {new Date(req.hipaaAuthSignedAt).toLocaleDateString()}</span>}
-                              </div>
-                              {/* Review summary */}
-                              <div className="flex gap-2 items-start">
-                                <input
-                                  type="text"
-                                  placeholder="Review summary (required before clearance)..."
-                                  defaultValue={req.reviewSummary || ''}
-                                  onBlur={async e => {
-                                    if (e.target.value !== (req.reviewSummary || '')) {
-                                      const updated = await screeningService.updateRecordRequest(id, req.id, {
-                                        reviewSummary: e.target.value,
-                                        clearanceRecommendation: req.clearanceRecommendation,
-                                      });
-                                      setRecordRequests(updated);
-                                    }
-                                  }}
-                                  className="flex-1 text-xs rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-2 py-1"
-                                />
-                                <select defaultValue={req.clearanceRecommendation || ''} onBlur={async e => {
-                                  const updated = await screeningService.updateRecordRequest(id, req.id, { clearanceRecommendation: e.target.value as any });
-                                  setRecordRequests(updated);
-                                }} className="text-xs rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-[#15111f] px-2 py-1">
-                                  <option value="">— recommendation —</option>
-                                  <option>Cleared</option>
-                                  <option>Not Cleared</option>
-                                  <option>Conditional / Needs Follow-Up</option>
-                                </select>
-                                <label className="flex items-center gap-1 text-xs cursor-pointer whitespace-nowrap">
-                                  <input type="checkbox" defaultChecked={req.blockingIssues || false} onChange={async e => {
-                                    const updated = await screeningService.updateRecordRequest(id, req.id, { blockingIssues: e.target.checked });
-                                    setRecordRequests(updated);
-                                  }} className="rounded" />
-                                  Blocking
-                                </label>
-                              </div>
-                              {/* Received files linked to this request */}
-                              <div className="mt-1">
-                                <p className="text-xs font-medium text-gray-500 mb-1">Received Files ({(req.receivedFiles || []).length})</p>
-                                {(req.receivedFiles || []).map(f => (
-                                  <div key={f.id} className="flex items-center gap-2 text-xs mb-1">
-                                    <a href={f.url} target="_blank" rel="noreferrer" className="text-blue-500 hover:underline truncate max-w-xs">{f.name}</a>
-                                    <span className="text-gray-400">{f.fileType}</span>
-                                    {f.pageCount && <span className="text-gray-400">{f.pageCount}pp</span>}
-                                    <span className="text-gray-400">{new Date(f.receivedDate).toLocaleDateString()}</span>
-                                    <button onClick={async () => {
-                                      const updated = await screeningService.removeFileFromRequest(id, req.id, f.id);
-                                      setRecordRequests(updated);
-                                    }} className="text-red-400 hover:text-red-600"><i className="ri-close-line"></i></button>
-                                  </div>
-                                ))}
-                                <button
-                                  onClick={() => {
-                                    const url = window.prompt('File URL:');
-                                    if (!url?.trim()) return;
-                                    const name = window.prompt('File name:') || url.split('/').pop() || 'file';
-                                    screeningService.addFileToRequest(id, req.id, {
-                                      name,
-                                      url,
-                                      fileType: 'document',
-                                      uploadedBy: 'admin',
-                                      receivedDate: new Date().toISOString().split('T')[0],
-                                    }).then(updated => setRecordRequests(updated));
-                                  }}
-                                  className="text-xs text-blue-500 hover:underline"
-                                >
-                                  <i className="ri-attachment-line mr-1"></i>Attach file
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </Card>
-          </div>
-        )}
-
-        {activeTab === 'clinical' && (
-          <div className="grid grid-cols-1 gap-6">
-            <Card>
-              <div className="flex items-center justify-between mb-4"><h3 className="text-lg font-semibold">Medications</h3><Button size="sm" onClick={() => navigate('/medical')}>Manage</Button></div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-gray-50 dark:bg-[#15111f]">
-                    <tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Dosage</th><th className="px-4 py-3">Status</th></tr>
-                  </thead>
-                  <tbody>
-                    {medications.map(m => (
-                      <tr key={m.id} className="border-t border-gray-100 dark:border-white/5"><td className="px-4 py-3 font-medium">{m.name}</td><td className="px-4 py-3">{m.dosage}</td><td className="px-4 py-3"><Badge color={m.status === 'Active' ? 'green' : 'gray'}>{m.status}</Badge></td></tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {activeTab === 'finances' && (
-          <div className="space-y-6">
-            <Card>
-              <ReimbursementTracker userId={id} />
-            </Card>
-            <Card>
-              <div className="flex items-center justify-between mb-4"><h3 className="text-lg font-semibold">Legacy Payment History</h3><Button size="sm" onClick={() => navigate('/payments')}>Manage</Button></div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-gray-50 dark:bg-[#15111f]">
-                    <tr><th className="px-4 py-3">Type</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Status</th></tr>
-                  </thead>
-                  <tbody>
-                    {payments.map(p => (
-                      <tr key={p.id} className="border-t border-gray-100 dark:border-white/5"><td className="px-4 py-3 font-medium">{p.type}</td><td className="px-4 py-3 font-mono">${Number(p.amount).toLocaleString()}</td><td className="px-4 py-3"><Badge color={getPaymentStatusColor(p.status)}>{p.status}</Badge></td></tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {activeTab === 'documents' && (() => {
-          const getDocs = (urls: any, category: string) => {
-            if (!urls) return [];
-            const arr = Array.isArray(urls) ? urls : typeof urls === 'string' ? [urls] : [];
-            return arr.filter(Boolean).map((url: string, i: number) => {
-              // check if it's a valid url
-              if (!url.startsWith('http')) return null;
-              return {
-                url,
-                category,
-                name: `${category} Document ${i + 1}`,
-                type: url.toLowerCase().split('?')[0].endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'
-              };
-            }).filter(Boolean);
-          };
-
-          const fd = surrogate.formData || {};
-          const sp = fd.surrogate_profile || {};
-          const psychDoc = surrogate.form2?.psychClearance?.mentalHealthClearanceDoc;
-
-          const appDocs = [
-            ...getDocs(fd.disease_screening_urls || sp.disease_screening_urls, 'Disease Screening'),
-            ...getDocs(fd.medical_records_urls || sp.medical_records_urls, 'Medical Records'),
-            ...getDocs(fd.clearance_document_urls || sp.clearance_document_urls, 'Clearance Document'),
-            ...getDocs(psychDoc, 'Psychological Clearance'),
-          ];
-
-          return (
-            <div className="space-y-6">
-              <Card>
-                <FileUploadSection
-                  title="Documents"
-                  description="Client-facing documents uploaded here or submitted via mobile app. Visible to the surrogate in her mobile app."
-                  userId={surrogate.id}
-                  folder={`${surrogate.id}/documents`}
-                  files={surrogate.documents ?? []}
-                  onFilesChange={(f: any) => handleUpdateField('documents', f)}
-                />
-              </Card>
-              {appDocs.length > 0 && (
-                <Card>
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">App-Submitted Medical Documents</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {appDocs.map((doc: any, i: number) => (
-                      <a key={i} href={doc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 dark:border-white/5 bg-gray-50 dark:bg-white/5 shadow-sm hover:shadow-md hover:border-emerald-200 dark:hover:border-emerald-500/30 transition-all group">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${doc.type === 'application/pdf' ? 'bg-red-50 dark:bg-red-500/10 text-red-500' : 'bg-blue-50 dark:bg-blue-500/10 text-blue-500'}`}>
-                          <i className={doc.type === 'application/pdf' ? "ri-file-pdf-line text-2xl" : "ri-image-line text-2xl"}></i>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{doc.name}</p>
-                          <p className="text-[10px] text-gray-500 uppercase mt-1 tracking-wider">Click to view</p>
-                        </div>
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                          <i className="ri-external-link-line text-gray-400"></i>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                </Card>
+                    );
+                  })}
+                </div>
               )}
             </div>
-          );
-        })()}
+                </Card >
+          </div >
+        )
+}
 
-        {activeTab === 'agency_documents' && (
-          <PasswordProtection
-            menuName="agency_documents"
-            variant="inline"
-            title="Agency Documents Protected"
-            description="This section contains confidential internal documents for authorized agency staff. Enter the access code to view, upload, or manage these files. Codes can be managed in Settings → Access Codes."
-          >
-            <div className="space-y-6">
-              <Card>
-                <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-200">
-                  <div className="flex items-start sm:items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0 text-amber-700 dark:text-amber-300">
-                      <i className="ri-folder-shield-2-line text-2xl"></i>
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-bold">Agency Internal Only</p>
-                        <span className="text-[10px] font-bold tracking-wide uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-500/30">
-                          Encrypted & Confidential
-                        </span>
-                      </div>
-                      <p className="text-xs text-amber-700/80 dark:text-amber-300/80 mt-0.5">
-                        These documents are strictly for authorized agency staff. They are password protected and will <span className="font-semibold underline">never</span> be visible to surrogates or parents in the mobile app.
-                      </p>
-                    </div>
+{
+  activeTab === 'clinical' && (
+    <div className="grid grid-cols-1 gap-6">
+      <Card>
+        <div className="flex items-center justify-between mb-4"><h3 className="text-lg font-semibold">Medications</h3><Button size="sm" onClick={() => navigate('/medical')}>Manage</Button></div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-gray-50 dark:bg-[#15111f]">
+              <tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Dosage</th><th className="px-4 py-3">Status</th></tr>
+            </thead>
+            <tbody>
+              {medications.map(m => (
+                <tr key={m.id} className="border-t border-gray-100 dark:border-white/5"><td className="px-4 py-3 font-medium">{m.name}</td><td className="px-4 py-3">{m.dosage}</td><td className="px-4 py-3"><Badge color={m.status === 'Active' ? 'green' : 'gray'}>{m.status}</Badge></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+{
+  activeTab === 'finances' && (
+    <div className="space-y-6">
+      <Card>
+        <ReimbursementTracker userId={id} />
+      </Card>
+      <Card>
+        <div className="flex items-center justify-between mb-4"><h3 className="text-lg font-semibold">Legacy Payment History</h3><Button size="sm" onClick={() => navigate('/payments')}>Manage</Button></div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-gray-50 dark:bg-[#15111f]">
+              <tr><th className="px-4 py-3">Type</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Status</th></tr>
+            </thead>
+            <tbody>
+              {payments.map(p => (
+                <tr key={p.id} className="border-t border-gray-100 dark:border-white/5"><td className="px-4 py-3 font-medium">{p.type}</td><td className="px-4 py-3 font-mono">${Number(p.amount).toLocaleString()}</td><td className="px-4 py-3"><Badge color={getPaymentStatusColor(p.status)}>{p.status}</Badge></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+{
+  activeTab === 'documents' && (() => {
+    const getDocs = (urls: any, category: string) => {
+      if (!urls) return [];
+      const arr = Array.isArray(urls) ? urls : typeof urls === 'string' ? [urls] : [];
+      return arr.filter(Boolean).map((url: string, i: number) => {
+        // check if it's a valid url
+        if (!url.startsWith('http')) return null;
+        return {
+          url,
+          category,
+          name: `${category} Document ${i + 1}`,
+          type: url.toLowerCase().split('?')[0].endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'
+        };
+      }).filter(Boolean);
+    };
+
+    const fd = surrogate.formData || {};
+    const sp = fd.surrogate_profile || {};
+    const psychDoc = surrogate.form2?.psychClearance?.mentalHealthClearanceDoc;
+
+    const appDocs = [
+      ...getDocs(fd.disease_screening_urls || sp.disease_screening_urls, 'Disease Screening'),
+      ...getDocs(fd.medical_records_urls || sp.medical_records_urls, 'Medical Records'),
+      ...getDocs(fd.clearance_document_urls || sp.clearance_document_urls, 'Clearance Document'),
+      ...getDocs(psychDoc, 'Psychological Clearance'),
+    ];
+
+    return (
+      <div className="space-y-6">
+        <Card>
+          <FileUploadSection
+            title="Documents"
+            description="Client-facing documents uploaded here or submitted via mobile app. Visible to the surrogate in her mobile app."
+            userId={surrogate.id}
+            folder={`${surrogate.id}/documents`}
+            files={surrogate.documents ?? []}
+            onFilesChange={(f: any) => handleUpdateField('documents', f)}
+          />
+        </Card>
+        {appDocs.length > 0 && (
+          <Card>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">App-Submitted Medical Documents</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {appDocs.map((doc: any, i: number) => (
+                <a key={i} href={doc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 dark:border-white/5 bg-gray-50 dark:bg-white/5 shadow-sm hover:shadow-md hover:border-emerald-200 dark:hover:border-emerald-500/30 transition-all group">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${doc.type === 'application/pdf' ? 'bg-red-50 dark:bg-red-500/10 text-red-500' : 'bg-blue-50 dark:bg-blue-500/10 text-blue-500'}`}>
+                    <i className={doc.type === 'application/pdf' ? "ri-file-pdf-line text-2xl" : "ri-image-line text-2xl"}></i>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      lockProtectedSection('agency_documents');
-                      setToast({ message: 'Agency documents locked.', type: 'success' });
-                    }}
-                    className="self-start sm:self-auto text-amber-800 dark:text-amber-200 border-amber-500/30 hover:bg-amber-500/10"
-                  >
-                    <i className="ri-lock-2-line mr-1.5"></i> Lock Section
-                  </Button>
-                </div>
-                <FileUploadSection
-                  title="Documents (Agency/Internal)"
-                  description="Upload internal agency agreements, background checks, clinic notes, invoices, and confidential administrative records."
-                  userId={surrogate.id}
-                  folder={`${surrogate.id}/agency_documents`}
-                  categories={['Legal', 'Financial', 'Medical', 'Background Check', 'Contract', 'Internal Note', 'Other']}
-                  defaultCategory="Internal Note"
-                  isInternal={true}
-                  accentColor="amber"
-                  files={surrogate.agency_documents ?? []}
-                  onFilesChange={(f: any) => handleUpdateField('agency_documents', f)}
-                />
-              </Card>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{doc.name}</p>
+                    <p className="text-[10px] text-gray-500 uppercase mt-1 tracking-wider">Click to view</p>
+                  </div>
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i className="ri-external-link-line text-gray-400"></i>
+                  </div>
+                </a>
+              ))}
             </div>
-          </PasswordProtection>
+          </Card>
         )}
       </div>
-    </div>
+    );
+  })()
+}
+
+{
+  activeTab === 'agency_documents' && (
+    <PasswordProtection
+      menuName="agency_documents"
+      variant="inline"
+      title="Agency Documents Protected"
+      description="This section contains confidential internal documents for authorized agency staff. Enter the access code to view, upload, or manage these files. Codes can be managed in Settings → Access Codes."
+    >
+      <div className="space-y-6">
+        <Card>
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-200">
+            <div className="flex items-start sm:items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0 text-amber-700 dark:text-amber-300">
+                <i className="ri-folder-shield-2-line text-2xl"></i>
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-bold">Agency Internal Only</p>
+                  <span className="text-[10px] font-bold tracking-wide uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-500/30">
+                    Encrypted & Confidential
+                  </span>
+                </div>
+                <p className="text-xs text-amber-700/80 dark:text-amber-300/80 mt-0.5">
+                  These documents are strictly for authorized agency staff. They are password protected and will <span className="font-semibold underline">never</span> be visible to surrogates or parents in the mobile app.
+                </p>
+              </div>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                lockProtectedSection('agency_documents');
+                setToast({ message: 'Agency documents locked.', type: 'success' });
+              }}
+              className="self-start sm:self-auto text-amber-800 dark:text-amber-200 border-amber-500/30 hover:bg-amber-500/10"
+            >
+              <i className="ri-lock-2-line mr-1.5"></i> Lock Section
+            </Button>
+          </div>
+          <FileUploadSection
+            title="Documents (Agency/Internal)"
+            description="Upload internal agency agreements, background checks, clinic notes, invoices, and confidential administrative records."
+            userId={surrogate.id}
+            folder={`${surrogate.id}/agency_documents`}
+            categories={['Legal', 'Financial', 'Medical', 'Background Check', 'Contract', 'Internal Note', 'Other']}
+            defaultCategory="Internal Note"
+            isInternal={true}
+            accentColor="amber"
+            files={surrogate.agency_documents ?? []}
+            onFilesChange={(f: any) => handleUpdateField('agency_documents', f)}
+          />
+        </Card>
+      </div>
+    </PasswordProtection>
+  )
+}
+      </div >
+    </div >
   );
 }

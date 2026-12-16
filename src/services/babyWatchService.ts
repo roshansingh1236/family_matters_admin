@@ -92,7 +92,7 @@ const mapUpdateRow = (u: any): BabyWatchUpdate => {
   const parentId = journey?.parent_id || u.data?.parentId || '';
   const surrogateId = journey?.surrogate_id || u.data?.surrogateId || '';
 
-  const dateVal = u.data?.date 
+  const dateVal = u.data?.date
     ? (typeof u.data.date === 'string' && u.data.date.includes('T') ? u.data.date.split('T')[0] : u.data.date)
     : (u.created_at ? u.created_at.split('T')[0] : new Date().toISOString().split('T')[0]);
 
@@ -179,7 +179,7 @@ export const babyWatchService = {
           )
         `)
         .order('created_at', { ascending: false });
-      
+
       if (error) {
         console.warn('Joined query failed, falling back to simple select:', error);
         const { data: simpleData, error: simpleError } = await supabase
@@ -203,11 +203,11 @@ export const babyWatchService = {
     const sanitizedName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const fileName = `${caseId || 'general'}_${timestamp}_${sanitizedName}`;
     const filePath = `updates/${fileName}`;
-    
+
     const { url } = await storageService.uploadFile(BUCKET_NAME, filePath, file);
-    return { 
-      url, 
-      path: filePath, 
+    return {
+      url,
+      path: filePath,
       name: file.name,
       type: getMediaType(file.name, file.type)
     };
@@ -220,7 +220,7 @@ export const babyWatchService = {
 
   // Create a new update with support for multiple media files
   createUpdate: async (
-    update: any, 
+    update: any,
     files?: File | File[] | null,
     existingAttachments: string[] = []
   ): Promise<string> => {
@@ -257,7 +257,7 @@ export const babyWatchService = {
         })
         .select('id')
         .single();
-      
+
       if (error) throw error;
 
       const shared = update.sharedWithParents ?? true;
@@ -272,8 +272,8 @@ export const babyWatchService = {
 
   // Update an existing update
   updateUpdate: async (
-    id: string, 
-    updates: any, 
+    id: string,
+    updates: any,
     newFiles?: File | File[] | null,
     existingAttachments?: string[]
   ): Promise<void> => {
@@ -295,8 +295,8 @@ export const babyWatchService = {
         uploadedUrls.push(url);
       }
 
-      const currentAttachments = existingAttachments !== undefined 
-        ? existingAttachments 
+      const currentAttachments = existingAttachments !== undefined
+        ? existingAttachments
         : (updates.attachments || current?.attachments || []);
       const allAttachments = [...currentAttachments, ...uploadedUrls];
 
@@ -370,7 +370,7 @@ export const babyWatchService = {
         .from(TABLE_NAME)
         .delete()
         .eq('id', id);
-      
+
       if (error) throw error;
     } catch (error) {
       console.error('Error deleting baby watch update:', error);
@@ -396,7 +396,7 @@ export const babyWatchService = {
         `)
         .eq('journey_id', caseId)
         .order('created_at', { ascending: false });
-      
+
       if (error) {
         const { data: simpleData, error: simpleError } = await supabase
           .from(TABLE_NAME)

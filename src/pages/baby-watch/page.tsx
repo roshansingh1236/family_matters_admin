@@ -4,12 +4,12 @@ import Header from '../../components/feature/Header';
 import Card from '../../components/base/Card';
 import Button from '../../components/base/Button';
 import Badge from '../../components/base/Badge';
-import { 
-  babyWatchService, 
-  type BabyWatchUpdate, 
-  type MediaType, 
-  getMediaType, 
-  getFileNameFromUrl 
+import {
+  babyWatchService,
+  type BabyWatchUpdate,
+  type MediaType,
+  getMediaType,
+  getFileNameFromUrl
 } from '../../services/babyWatchService';
 import { supabase } from '../../lib/supabase';
 
@@ -177,8 +177,8 @@ const BabyWatchPage: React.FC = () => {
   // The journey an update belongs to (with its people), for cards and details.
   const journeyFor = (caseId?: string) => cases.find(c => c.id === caseId);
 
-  const filteredUpdates = selectedCase === 'all' 
-    ? updates 
+  const filteredUpdates = selectedCase === 'all'
+    ? updates
     : updates.filter(u => u.caseId === selectedCase);
 
   const handleOpenNewModal = () => {
@@ -216,8 +216,8 @@ const BabyWatchPage: React.FC = () => {
 
     setFormData(update);
 
-    const existingUrls = update.attachments && update.attachments.length > 0 
-      ? update.attachments 
+    const existingUrls = update.attachments && update.attachments.length > 0
+      ? update.attachments
       : (update.imageUrl ? [update.imageUrl] : []);
 
     const initialMedia: AttachedMediaItem[] = existingUrls.map((url, idx) => ({
@@ -353,10 +353,10 @@ const BabyWatchPage: React.FC = () => {
   return (
     <div className="flex h-screen bg-[#fdf4f6] dark:bg-[#0e0b1a]">
       <Sidebar />
-      
+
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
-        
+
         <main className="flex-1 overflow-y-auto p-6">
           <div className="mb-6">
             <div className="flex items-center justify-between">
@@ -414,16 +414,16 @@ const BabyWatchPage: React.FC = () => {
                 </div>
               ) : (
                 filteredUpdates.map((update) => {
-                  const attachments = update.attachments && update.attachments.length > 0 
-                    ? update.attachments 
+                  const attachments = update.attachments && update.attachments.length > 0
+                    ? update.attachments
                     : (update.imageUrl ? [update.imageUrl] : []);
                   const primaryMedia = attachments[0];
                   const primaryType = primaryMedia ? getMediaType(primaryMedia) : null;
                   const primaryMeta = primaryType ? getMediaMeta(primaryType) : null;
 
                   return (
-                    <Card 
-                      key={update.id} 
+                    <Card
+                      key={update.id}
                       padding="none"
                       className="group hover:shadow-2xl transition-all duration-300 cursor-pointer overflow-hidden border-0 bg-white/70 dark:bg-[#15111f]/70 backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10 hover:-translate-y-1 flex flex-col"
                       onClick={() => {
@@ -434,9 +434,9 @@ const BabyWatchPage: React.FC = () => {
                       {primaryMedia ? (
                         <div className="w-full h-56 bg-gray-100 dark:bg-[#0e0b1a] overflow-hidden relative flex items-center justify-center">
                           {primaryType === 'image' && (
-                            <img 
-                              src={primaryMedia} 
-                              alt="Ultrasound" 
+                            <img
+                              src={primaryMedia}
+                              alt="Ultrasound"
                               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                             />
                           )}
@@ -509,7 +509,7 @@ const BabyWatchPage: React.FC = () => {
                           <span className="text-xs text-gray-400">Clinical Log</span>
                         </div>
                       )}
-                      
+
                       <div className="p-6 space-y-4 flex-1 flex flex-col">
                         {(() => {
                           const journey = journeyFor(update.caseId);
@@ -593,10 +593,10 @@ const BabyWatchPage: React.FC = () => {
                     {/* Left: Dynamic Media Viewer */}
                     <div className="bg-gray-100 dark:bg-[#15111f] flex flex-col justify-between p-6 border-b lg:border-b-0 lg:border-r border-gray-200 dark:border-white/5">
                       {(() => {
-                        const attachments = selectedUpdate.attachments && selectedUpdate.attachments.length > 0 
-                          ? selectedUpdate.attachments 
+                        const attachments = selectedUpdate.attachments && selectedUpdate.attachments.length > 0
+                          ? selectedUpdate.attachments
                           : (selectedUpdate.imageUrl ? [selectedUpdate.imageUrl] : []);
-                        
+
                         const safeIndex = Math.min(detailMediaIndex, Math.max(0, attachments.length - 1));
                         const currentUrl = attachments[safeIndex];
                         const currentType = currentUrl ? getMediaType(currentUrl) : null;
@@ -623,9 +623,9 @@ const BabyWatchPage: React.FC = () => {
                                 <span className="text-xs text-gray-500 font-medium">
                                   {safeIndex + 1} of {attachments.length}
                                 </span>
-                                <a 
-                                  href={currentUrl} 
-                                  target="_blank" 
+                                <a
+                                  href={currentUrl}
+                                  target="_blank"
                                   rel="noopener noreferrer"
                                   className="p-1.5 rounded-lg bg-white/80 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:text-rose-500 transition-colors shadow-sm"
                                   title="Open in new window"
@@ -638,18 +638,18 @@ const BabyWatchPage: React.FC = () => {
                             {/* Active Media Container */}
                             <div className="flex-1 flex items-center justify-center min-h-[300px] max-h-[460px] rounded-2xl overflow-hidden bg-black/5 dark:bg-black/40 p-2">
                               {currentType === 'image' && (
-                                <img 
-                                  src={currentUrl} 
-                                  alt="Ultrasound" 
+                                <img
+                                  src={currentUrl}
+                                  alt="Ultrasound"
                                   className="max-h-[440px] max-w-full w-auto object-contain rounded-xl shadow-md"
                                 />
                               )}
 
                               {currentType === 'video' && (
-                                <video 
+                                <video
                                   key={currentUrl}
-                                  src={currentUrl} 
-                                  controls 
+                                  src={currentUrl}
+                                  controls
                                   playsInline
                                   className="max-h-[440px] w-full rounded-xl bg-black shadow-lg"
                                 />
@@ -666,10 +666,10 @@ const BabyWatchPage: React.FC = () => {
                                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 mb-6">
                                     {getFileNameFromUrl(currentUrl)}
                                   </p>
-                                  <audio 
+                                  <audio
                                     key={currentUrl}
-                                    src={currentUrl} 
-                                    controls 
+                                    src={currentUrl}
+                                    controls
                                     className="w-full focus:outline-none"
                                   />
                                 </div>
@@ -687,17 +687,17 @@ const BabyWatchPage: React.FC = () => {
                                     Medical Document / PDF
                                   </p>
                                   <div className="flex gap-3">
-                                    <a 
-                                      href={currentUrl} 
-                                      target="_blank" 
+                                    <a
+                                      href={currentUrl}
+                                      target="_blank"
                                       rel="noopener noreferrer"
                                       className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold flex items-center gap-2 shadow-md transition-colors"
                                     >
                                       <i className="ri-eye-line"></i>
                                       View PDF
                                     </a>
-                                    <a 
-                                      href={currentUrl} 
+                                    <a
+                                      href={currentUrl}
                                       download
                                       className="px-5 py-2.5 rounded-xl bg-white dark:bg-white/10 hover:bg-gray-100 dark:hover:bg-white/20 text-gray-800 dark:text-white text-sm font-semibold flex items-center gap-2 border border-gray-200 dark:border-white/10 transition-colors"
                                     >
@@ -714,9 +714,9 @@ const BabyWatchPage: React.FC = () => {
                                   <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
                                     {getFileNameFromUrl(currentUrl)}
                                   </p>
-                                  <a 
-                                    href={currentUrl} 
-                                    target="_blank" 
+                                  <a
+                                    href={currentUrl}
+                                    target="_blank"
                                     rel="noopener noreferrer"
                                     className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm"
                                   >
@@ -741,11 +741,10 @@ const BabyWatchPage: React.FC = () => {
                                         key={idx}
                                         type="button"
                                         onClick={() => setDetailMediaIndex(idx)}
-                                        className={`flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 relative transition-all ${
-                                          isSelected 
-                                            ? 'border-rose-500 ring-2 ring-rose-500/30 scale-105' 
+                                        className={`flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 relative transition-all ${isSelected
+                                            ? 'border-rose-500 ring-2 ring-rose-500/30 scale-105'
                                             : 'border-transparent opacity-70 hover:opacity-100 hover:border-gray-300 dark:hover:border-white/20'
-                                        }`}
+                                          }`}
                                       >
                                         {itemType === 'image' && (
                                           <img src={url} alt="Thumb" className="w-full h-full object-cover" />
@@ -855,10 +854,10 @@ const BabyWatchPage: React.FC = () => {
                           <i className="ri-edit-line mr-2"></i>
                           Edit Update
                         </Button>
-                        <Button 
-                          color="red" 
-                          variant="outline" 
-                          className="flex-1 py-3 text-base rounded-2xl hover:bg-red-50 dark:hover:bg-red-900/10" 
+                        <Button
+                          color="red"
+                          variant="outline"
+                          className="flex-1 py-3 text-base rounded-2xl hover:bg-red-50 dark:hover:bg-red-900/10"
                           onClick={() => selectedUpdate.id && handleDelete(selectedUpdate.id, selectedUpdate.imagePath, selectedUpdate.attachments)}
                         >
                           <i className="ri-delete-bin-line mr-2"></i>
@@ -908,16 +907,15 @@ const BabyWatchPage: React.FC = () => {
                       </div>
 
                       {/* Dropzone */}
-                      <div 
+                      <div
                         onDragEnter={handleDrag}
                         onDragLeave={handleDrag}
                         onDragOver={handleDrag}
                         onDrop={handleDrop}
-                        className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all ${
-                          isDragging 
-                            ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 scale-[1.01]' 
+                        className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all ${isDragging
+                            ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 scale-[1.01]'
                             : 'border-gray-300 dark:border-white/10 hover:border-gray-400 dark:hover:border-white/20 bg-gray-50/50 dark:bg-white/[0.02]'
-                        }`}
+                          }`}
                       >
                         <input
                           ref={fileInputRef}
@@ -982,7 +980,7 @@ const BabyWatchPage: React.FC = () => {
                               const src = item.previewUrl || item.url || '';
 
                               return (
-                                <div 
+                                <div
                                   key={item.id}
                                   className="relative group p-3 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800/80 shadow-sm flex items-center gap-3 overflow-hidden"
                                 >
@@ -1057,8 +1055,8 @@ const BabyWatchPage: React.FC = () => {
                           onChange={e => {
                             const caseId = e.target.value;
                             const selectedCaseObj = cases.find(c => c.id === caseId);
-                            setFormData({ 
-                              ...formData, 
+                            setFormData({
+                              ...formData,
                               caseId,
                               parentId: selectedCaseObj?.parentId || selectedCaseObj?.parent_id || '',
                               parentName: selectedCaseObj?.parentName || selectedCaseObj?.parent?.full_name || '',

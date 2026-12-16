@@ -40,6 +40,7 @@ const SECTIONS: SectionDef[] = [
       'email',
       'phone',
       'address',
+      'unit',
       'height',
       'weight',
       'age',
@@ -112,7 +113,8 @@ const SECTIONS: SectionDef[] = [
       'hadMiscarriage',
       'miscarriageDetails',
       'childrenBirthed',
-      'surrogacyChildren'
+      'surrogacyChildren',
+      'surrogacyPregnancyCount'
     ]
   },
   {
@@ -235,6 +237,7 @@ const NUMERIC_KEYS = new Set([
   'yearsTogether',
   'childrenBirthed',
   'surrogacyChildren',
+  'surrogacyPregnancyCount',
   'numberOfPregnancies',
   ...PREGNANCY_NUMBERS.map((n) => `pregnancy${n}Weight`)
 ]);
